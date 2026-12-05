@@ -19,6 +19,11 @@ hl.monitor({
     scale = 1,
 })
 
+hl.window_rule({
+    match = { content = "game", fullscreen = true },
+    confine_pointer = true,
+})
+
 -- default picker is feature-rich but slow to appear. These bindings use
 -- hyprshot directly while retaining both automatic saving and clipboard copy.
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m output -m active"))

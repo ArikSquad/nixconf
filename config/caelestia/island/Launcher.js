@@ -107,7 +107,7 @@ function appResults(query, ranked, allApps, specialPrefix) {
             app.categories,
             app.keywords
         ];
-        const searchable = fields.flatMap(value => Array.isArray(value) ? value : [value])
+        const searchable = fields.reduce((values, value) => values.concat(Array.isArray(value) ? value : [value]), [])
             .filter(Boolean).join(' ').toLocaleLowerCase();
         return terms.every(term => searchable.includes(term));
     });

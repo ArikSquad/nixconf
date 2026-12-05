@@ -50,7 +50,7 @@ PanelWindow {
                     width: 28
                     height: 28
                     radius: 9
-                    color: trayHover.hovered || trayMenu.visible ? Tokens.hover : "transparent"
+                    color: trayHover.hovered ? Tokens.hover : "transparent"
 
                     IconImage {
                         anchors.centerIn: parent
@@ -59,26 +59,19 @@ PanelWindow {
                         source: Icons.getTrayIcon(trayItem.modelData.id, trayItem.modelData.icon)
                     }
 
-                    QsMenuAnchor {
-                        id: trayMenu
-                        menu: trayItem.modelData.menu
-                        anchor.item: trayItem
-                        anchor.edges: Edges.Bottom | Edges.Right
-                        anchor.gravity: Edges.Bottom | Edges.Left
-                    }
-
                     HoverHandler { id: trayHover }
-                    TapHandler {
-                        acceptedButtons: Qt.LeftButton
-                        onTapped: trayItem.modelData.activate()
-                    }
-                    TapHandler {
-                        acceptedButtons: Qt.RightButton
-                        onTapped: {
-                            if (trayItem.modelData.hasMenu)
-                                trayMenu.open();
-                            else
-                                trayItem.modelData.secondaryActivate();
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) {
+                                if (trayItem.modelData.hasMenu) {
+                                    const position = trayItem.mapToItem(root.contentItem, trayItem.width, trayItem.height);
+                                    trayItem.modelData.display(root, Math.round(position.x), Math.round(position.y));
+                                }
+                            } else {
+                                trayItem.modelData.activate();
+                            }
                         }
                     }
                 }

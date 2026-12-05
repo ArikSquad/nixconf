@@ -235,7 +235,6 @@ in {
         ghostty
         google-chrome
         termius
-        vesktop
         zed-editor
         adw-gtk3
         papirus-icon-theme
@@ -266,6 +265,7 @@ in {
 
     sessionPath = [
       "${opencodeNpm}/bin"
+      "${config.home.homeDirectory}/.cache/.bun/bin"
       "${config.home.homeDirectory}/.local/bin"
       "${config.home.homeDirectory}/.npm-global/bin"
     ];
@@ -341,6 +341,12 @@ in {
 
   programs.home-manager.enable = true;
   fonts.fontconfig.enable = true;
+
+  programs.vesktop = {
+    enable = true;
+    mutableSettings = true;
+    settings.discordBranch = "canary";
+  };
 
   xdg.configFile = {
     "nvim" = {

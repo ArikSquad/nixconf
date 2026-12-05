@@ -14,8 +14,8 @@ release=$(curl --fail --silent --show-error \
       | select(.tag_name | test("^v[0-9]+\\.[0-9]+\\.[0-9]+-nightly\\.[0-9]{8}\\.[0-9]+$"))
       | . as $release
       | .assets[]?
-      | select(.name == ("T3-Code-" + ($release.tag_name | sub("^v"; "")) + "-x86_64.AppImage"))
-      | {tag: $release.tag_name, name, url: .browser_download_url}
+      | select(.name == "T3-Code-Nightly-x86_64.AppImage")
+      | {tag: $release.tag_name, url: .browser_download_url}
     ]
     | sort_by(
         .tag
@@ -23,17 +23,16 @@ release=$(curl --fail --silent --show-error \
         | [(.major | tonumber), (.minor | tonumber), (.patch | tonumber), (.date | tonumber), (.build | tonumber)]
       )
     | last
-    | if . == null then empty else [.name, .url] | @tsv end
+    | if . == null then empty else [.tag, .url] | @tsv end
   ')
 
-read -r asset_name asset_url <<< "$release"
-if [[ -z "${asset_name:-}" || -z "${asset_url:-}" ]]; then
+read -r release_tag asset_url <<< "$release"
+if [[ -z "${release_tag:-}" || -z "${asset_url:-}" ]]; then
   echo "No T3 Code nightly x86_64 AppImage release found" >&2
   exit 1
 fi
 
-version="${asset_name#T3-Code-}"
-version="${version%-x86_64.AppImage}"
+version="${release_tag#v}"
 hash=$(nix store prefetch-file --json "$asset_url" | jq -r .hash)
 
 VERSION="$version" HASH="$hash" python3 - <<'PY'

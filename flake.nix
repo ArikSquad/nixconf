@@ -2,13 +2,6 @@
   description = "Small NixOS Hyprland/Caelestia starter config";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     caelestia-shell = {
       url = "github:caelestia-dots/shell";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -29,10 +22,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    epic-games-launcher = {
-      url = "github:kjetteren/epic-games-launcher-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    chaotic.url = "github:chaotic-cx/nyx/nyxpkgs-unstable";
   };
 
   outputs =
@@ -55,6 +45,23 @@
         config.allowUnfree = true;
         overlays = [ overlay ];
       };
+      kahviDevelopmentInputs = with pkgs; [
+        vulkan-headers
+        vulkan-loader
+        wayland
+        wayland-protocols
+        libxkbcommon
+        libffi
+        xorgproto
+        libx11
+        libxcursor
+        libxext
+        libxfixes
+        libxi
+        libxinerama
+        libxrandr
+        libxrender
+      ];
       caelestiaCli =
         inputs.caelestia-shell.inputs.caelestia-cli.packages.${system}.default.overridePythonAttrs
           (old: {
@@ -85,6 +92,30 @@
         default = pkgs.t3code;
       };
 
+      devShells.${system}.kahvi = pkgs.mkShell {
+        packages = with pkgs; [
+          cmake
+          directx-shader-compiler
+          gcc
+          ninja
+          pkg-config
+          wayland-scanner
+        ];
+        buildInputs = kahviDevelopmentInputs;
+        shellHook = ''
+          export CMAKE_PREFIX_PATH="${pkgs.lib.concatStringsSep ":" [
+            (pkgs.lib.makeSearchPathOutput "dev" "" kahviDevelopmentInputs)
+            (pkgs.lib.makeSearchPathOutput "out" "" kahviDevelopmentInputs)
+          ]}''${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+          export PKG_CONFIG_PATH="${pkgs.lib.concatStringsSep ":" [
+            (pkgs.lib.makeSearchPathOutput "dev" "lib/pkgconfig" kahviDevelopmentInputs)
+            (pkgs.lib.makeSearchPathOutput "out" "lib/pkgconfig" kahviDevelopmentInputs)
+            (pkgs.lib.makeSearchPathOutput "dev" "share/pkgconfig" kahviDevelopmentInputs)
+            (pkgs.lib.makeSearchPathOutput "out" "share/pkgconfig" kahviDevelopmentInputs)
+          ]}''${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+        '';
+      };
+
       nixosConfigurations.${hostname} = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = {
@@ -92,7 +123,7 @@
         };
         modules = [
           ./hosts/${hostname}/configuration.nix
-          inputs.epic-games-launcher.nixosModules.default
+          inputs.chaotic.nixosModules.default
           home-manager.nixosModules.home-manager
           {
             nixpkgs.overlays = [ overlay ];
