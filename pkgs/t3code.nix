@@ -10,11 +10,11 @@
 
 let
   pname = "t3code";
-  version = "0.1.14-nightly.20261130.5492";
+  version = "0.1.16-nightly.20261210.6017";
 
   src = fetchurl {
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-Nightly-x86_64.AppImage";
-    hash = "sha256-W9XVWqw9gsgcbPskO8u3STsSJIWr57VUHV/7dtEcWRY=";
+    hash = "sha256-VMRiedcHoQmafd3UEDjZYwzhbVHnG6keghlTpEUkLJw=";
   };
 
   wallpaper = fetchurl {

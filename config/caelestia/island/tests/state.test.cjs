@@ -1,9 +1,10 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const state = require('../State.js');
-test('notifications interrupt events, then restore the selected page', () => {
-    assert.equal(state.resolve('calendar', 'volume', {}), 'notification');
-    assert.equal(state.resolve('calendar', 'volume', null), 'volume');
+test('the selected page stays open and notifications take priority over other transient events', () => {
+    assert.equal(state.resolve('calendar', 'volume', {}), 'calendar');
+    assert.equal(state.resolve('idle', 'volume', {}), 'notification');
+    assert.equal(state.resolve('idle', 'volume', null), 'volume');
     assert.equal(state.resolve('calendar', '', null), 'calendar');
     assert.equal(state.resolve('', '', null), 'idle');
 });

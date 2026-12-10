@@ -1,5 +1,6 @@
 // Pure state arbitration, shared by every display and exercised without hardware.
 function resolve(page, transient, popup) {
+    if (page && page !== "idle") return page;
     if (popup) return "notification";
     if (transient) return transient;
     return page || "idle";

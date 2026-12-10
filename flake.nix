@@ -37,6 +37,7 @@
       hostname = "nixbox";
       overlay = final: prev: {
         chatgpt = final.callPackage ./pkgs/chatgpt.nix { };
+        epic-games-launcher = final.callPackage ./pkgs/epic-games-launcher.nix { };
         mojangles = final.callPackage ./pkgs/mojangles.nix { };
         t3code = final.callPackage ./pkgs/t3code.nix { };
       };

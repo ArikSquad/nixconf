@@ -20,16 +20,17 @@ Scope {
         model: Screens.screens
         Scope {
             required property ShellScreen modelData
-            IslandWindow {
+            MenuBar {
+                id: menuBar
+                popup: islandWindow
                 screen: modelData
                 controller: islandController
             }
-            ActivePillWindow {
+            IslandWindow {
+                id: islandWindow
                 screen: modelData
-                targetScreenName: modelData.name
-            }
-            TrayWindow {
-                screen: modelData
+                controller: islandController
+                menuBar: menuBar
                 targetScreenName: modelData.name
             }
             LyricsWindow {

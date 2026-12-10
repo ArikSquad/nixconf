@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import Quickshell.Bluetooth
+import Caelestia.State
 import qs.services
 import "State.js" as State
 
@@ -37,6 +38,7 @@ Scope {
         lyricsVisible = !lyricsVisible;
     }
     property string page: "idle"
+    property string pageScreen: ""
     property string eventMode: ""
     property bool ready: false
     property bool greetingShown: false
@@ -48,7 +50,7 @@ Scope {
     readonly property int secondsLeft: State.remaining(deadline, now)
     property var popup: null
     function refreshPopup() {
-        popup = Notifs.dnd ? null : Notifs.popups.find(n => !n.closed) ?? null;
+        popup = PersistentState.doNotDisturb ? null : Notifs.popups.find(n => !n.closed) ?? null;
     }
     Component.onCompleted: refreshPopup()
     Connections {
@@ -56,24 +58,31 @@ Scope {
         function onPopupsChanged() {
             Qt.callLater(root.refreshPopup);
         }
-        function onDndChanged() {
+    }
+    Connections {
+        target: PersistentState
+        function onDoNotDisturbChanged() {
             Qt.callLater(root.refreshPopup);
         }
     }
     readonly property string mode: State.resolve(page, eventMode, popup)
-    readonly property bool expanded: mode !== "idle"
-    function open(next) {
-        if (State.validPage(next))
-            page = next;
+    function open(next, screenName) {
+        if (!State.validPage(next))
+            return;
+        if (screenName !== undefined || page === "idle")
+            pageScreen = screenName ?? "";
+        eventMode = "";
+        page = next;
     }
     function dismiss() {
-        if (popup)
+        if (page === "idle" && popup)
             popup.popup = false;
         eventMode = "";
         page = "idle";
+        pageScreen = "";
     }
     function pulse(kind) {
-        if (!ready)
+        if (!ready || page !== "idle")
             return;
         eventMode = kind;
         timeout.restart();
@@ -174,11 +183,26 @@ Scope {
             }
         }
     }
+    Timer {
+        id: mediaSettled
+        interval: 250
+        onTriggered: {
+            if (Players.active?.isPlaying && Players.active.trackTitle)
+                root.pulse("media");
+        }
+    }
+    Connections {
+        target: Players
+        function onActiveChanged() {
+            mediaSettled.stop();
+            if (root.eventMode === "media")
+                root.eventMode = "";
+        }
+    }
     Connections {
         target: Players.active
         function onTrackTitleChanged() {
-            if (Players.active?.trackTitle)
-                root.pulse("media");
+            mediaSettled.restart();
         }
     }
     Connections {

@@ -17,10 +17,17 @@ Singleton {
     readonly property int gap: 10
     readonly property int padding: 14
     readonly property int controlHeight: 32
-    readonly property int compactWidth: 124
     readonly property int compactHeight: 36
     readonly property int expandedWidth: 420
-    readonly property int topMargin: 8
+    readonly property int topMargin: 6
+    readonly property int barInset: 8
+    readonly property int barEdge: topMargin + compactHeight
+    readonly property int barBottom: barEdge + 4
+    readonly property int panelRadius: 18
+    readonly property color barSurface: opaque ? "#24272c" : "#b423282f"
+    readonly property color panelSurface: barSurface
+    readonly property color frameBorder: "#23ffffff"
+    readonly property color tile: "#16ffffff"
     readonly property int radius: 24
     // Concentric interior geometry: outer radius minus content inset.
     readonly property int controlRadius: radius - padding

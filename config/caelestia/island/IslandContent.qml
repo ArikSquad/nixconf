@@ -4,9 +4,8 @@ import QtQuick.Controls
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Bluetooth
-import Quickshell.Services.UPower
 import Caelestia.Services
+import Caelestia.State
 import qs.services
 
 ColumnLayout {
@@ -14,7 +13,7 @@ ColumnLayout {
     required property var controller
     required property string screenName
     required property var monitor
-    readonly property string mode: controller.mode
+    required property string mode
     readonly property var player: Players.active
     property string confirmAction: ""
     function duration(seconds) {
@@ -25,6 +24,7 @@ ColumnLayout {
     spacing: Tokens.gap
     RowLayout {
         Layout.fillWidth: true
+        visible: root.mode !== "controls"
         GlassLabel {
             text: Time.format("HH:mm")
             font.weight: Tokens.semibold
@@ -50,8 +50,6 @@ ColumnLayout {
         }
         sourceComponent: {
             switch (root.mode) {
-            case "notification":
-                return notification;
             case "notifications":
                 return history;
             case "media":
@@ -89,7 +87,7 @@ ColumnLayout {
         color: "#0cffffff"
         border.width: 0.5
         border.color: "#12ffffff"
-        visible: root.controller.page !== "idle"
+        visible: root.controller.page !== "idle" && root.mode !== "controls"
         RowLayout {
             anchors.fill: parent
             anchors.margins: 3
@@ -235,9 +233,9 @@ ColumnLayout {
                 Layout.fillWidth: true
                 GlassButton {
                     Layout.fillWidth: true
-                    text: Notifs.dnd ? "Focus on" : "Focus off"
-                    selected: Notifs.dnd
-                    onClicked: Notifs.dnd = !Notifs.dnd
+                    text: PersistentState.doNotDisturb ? "Focus on" : "Focus off"
+                    selected: PersistentState.doNotDisturb
+                    onClicked: PersistentState.doNotDisturb = !PersistentState.doNotDisturb
                 }
                 GlassButton {
                     Layout.fillWidth: true
@@ -250,13 +248,6 @@ ColumnLayout {
                     onClicked: root.controller.open("controls")
                 }
             }
-        }
-    }
-    Component {
-        id: notification
-        NotificationCard {
-            notification: root.controller.popup
-            onDismissed: root.controller.dismiss()
         }
     }
     Component {
@@ -373,77 +364,9 @@ ColumnLayout {
     }
     Component {
         id: controls
-        ColumnLayout {
-            spacing: Tokens.gap
-            RowLayout {
-                Layout.fillWidth: true
-                GlassLabel { text: "Control Center"; font.pixelSize: Tokens.title; font.weight: Tokens.semibold; Layout.fillWidth: true }
-                GlassLabel { visible: UPower.displayDevice.isLaptopBattery; text: Math.round(UPower.displayDevice.percentage * 100) + "%"; color: Tokens.secondary }
-            }
-            RowLayout {
-                Layout.fillWidth: true; spacing: 7
-                GlassButton { Layout.fillWidth: true; text: Nmcli.wifiEnabled ? "Wi‑Fi on" : "Wi‑Fi off"; selected: Nmcli.wifiEnabled; onClicked: Nmcli.toggleWifi(null) }
-                GlassButton { Layout.fillWidth: true; text: Bluetooth.defaultAdapter?.enabled ? "Bluetooth on" : "Bluetooth off"; enabled: !!Bluetooth.defaultAdapter; selected: Bluetooth.defaultAdapter?.enabled ?? false; onClicked: Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled }
-                GlassButton { Layout.fillWidth: true; text: Notifs.dnd ? "Focus on" : "Focus off"; selected: Notifs.dnd; onClicked: Notifs.dnd = !Notifs.dnd }
-            }
-            RowLayout {
-                GlassLabel {
-                    text: Audio.muted ? "Volume · Muted" : "Volume"
-                    Layout.fillWidth: true
-                }
-                GlassLabel {
-                    text: Math.round(Audio.volume * 100) + "%"
-                    color: Tokens.secondary
-                }
-                GlassButton {
-                    text: Audio.muted ? "Unmute" : "Mute"
-                    enabled: !!Audio.sink?.audio
-                    onClicked: Audio.sink.audio.muted = !Audio.muted
-                }
-            }
-            Meter {
-                Layout.fillWidth: true
-                value: Audio.volume
-                enabled: !!Audio.sink?.audio
-                Accessible.name: "Volume"
-                onMoved: Audio.setVolume(value)
-            }
-            GlassLabel {
-                text: root.monitor ? "Display brightness" : "Brightness unavailable"
-                color: Tokens.secondary
-            }
-            Meter {
-                Layout.fillWidth: true
-                value: root.monitor?.brightness ?? 0
-                enabled: !!root.monitor
-                Accessible.name: "Display brightness"
-                onMoved: root.monitor.setBrightness(value)
-            }
-            GlassLabel {
-                text: Nmcli.isConnected ? "Connected · " + Nmcli.activeConnection : "Network disconnected"
-                color: Tokens.secondary
-                Layout.fillWidth: true
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                GlassButton {
-                    Layout.fillWidth: true
-                    text: Audio.sourceMuted ? "Mic muted" : "Mute mic"
-                    enabled: !!Audio.source?.audio
-                    onClicked: Audio.source.audio.muted = !Audio.sourceMuted
-                }
-                GlassButton { Layout.fillWidth: true; text: root.monitor ? "Display " + Math.round(root.monitor.brightness * 100) + "%" : "Display unavailable"; enabled: !!root.monitor }
-            }
-            GlassLabel {
-                visible: root.controller.microphoneActive || root.controller.cameraActive
-                text: root.controller.cameraActive ? "Camera capture active" : "Microphone capture active"
-                color: root.controller.cameraActive ? Tokens.green : Tokens.amber
-            }
-            GlassLabel {
-                visible: UPower.displayDevice.isLaptopBattery
-                text: "Battery · " + Math.round(UPower.displayDevice.percentage * 100) + "%" + (UPower.onBattery ? " · On battery" : " · Plugged in")
-                color: Tokens.secondary
-            }
+        ControlCenter {
+            controller: root.controller
+            monitor: root.monitor
         }
     }
     Component {

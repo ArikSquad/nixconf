@@ -9,7 +9,7 @@ stdenvNoCC.mkDerivation {
   version = "1";
 
   src = fetchurl {
-    url = "https://git.minecraftlegacy.com/backups/4jcraft/raw/commit/21430e1758a38f6336a3c000c206fbbeaba8cb4c/Minecraft.Assets/font/Mojangles.ttf";
+    url = "https://raw.githubusercontent.com/Moxie-Archive/4jcraft/21430e1758a38f6336a3c000c206fbbeaba8cb4c/Minecraft.Assets/font/Mojangles.ttf";
     hash = "sha256-PUzfJ1IHXSjG6/C6RKYRV+xus4+NsOvcMgWuwFZ2C+U=";
   };
 

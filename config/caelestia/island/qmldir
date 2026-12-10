@@ -1,6 +1,8 @@
-ActivePillWindow 1.0 ActivePillWindow.qml
-TrayWindow 1.0 TrayWindow.qml
+MenuBar 1.0 MenuBar.qml
+TrayItems 1.0 TrayItems.qml
 CalendarPanel 1.0 CalendarPanel.qml
+CompactBanner 1.0 CompactBanner.qml
+ControlCenter 1.0 ControlCenter.qml
 Controller 1.0 Controller.qml
 Glass 1.0 Glass.qml
 GlassButton 1.0 GlassButton.qml
@@ -14,6 +16,7 @@ Meter 1.0 Meter.qml
 MetricCard 1.0 MetricCard.qml
 NavButton 1.0 NavButton.qml
 NotificationCard 1.0 NotificationCard.qml
+PanelFrame 1.0 PanelFrame.qml
 PerformancePanel 1.0 PerformancePanel.qml
 Sparkline 1.0 Sparkline.qml
 Symbol 1.0 Symbol.qml

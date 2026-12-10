@@ -25,7 +25,6 @@ Item {
             heldNotification.unlock(root);
         }
     }
-    signal dismissed
     implicitHeight: column.implicitHeight
     ColumnLayout {
         id: column

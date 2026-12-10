@@ -13,8 +13,8 @@
     version = "7.3.7";
     src = pkgs.fetchurl {
       urls = [
-        "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.7-2-x86_64.pkg.tar.zst"
         "https://archive.cachyos.org/archive/cachyos/linux-cachyos-eac-7.3.7-2-x86_64.pkg.tar.zst"
+        "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.7-2-x86_64.pkg.tar.zst"
       ];
       hash = "sha256-F0tSYYjsobYz0JxiVoXHLpS7inQElZCSAFJGyK2CUT8=";
     };
@@ -35,11 +35,11 @@
     installPhase = ''
       runHook preInstall
       sbverify --cert ${cachyosEacPackages.signedBootloader.certificate} usr/lib/modules/7.3.7-2-cachyos-eac/vmlinuz
-      mkdir -p "$out/lib/modules"
+      mkdir -p "$out" "$modules/lib/modules"
       mv usr/lib/modules/7.3.7-2-cachyos-eac/vmlinuz "$out/bzImage"
       touch usr/lib/modules/7.3.7-2-cachyos-eac/modules.cer
-      mv usr/lib/modules/7.3.7-2-cachyos-eac "$out/lib/modules/"
-      ${pkgs.kmod}/bin/depmod -b "$out" 7.3.7-2-cachyos-eac
+      mv usr/lib/modules/7.3.7-2-cachyos-eac "$modules/lib/modules/"
+      ${pkgs.kmod}/bin/depmod -b "$modules" 7.3.7-2-cachyos-eac
       runHook postInstall
     '';
   });
